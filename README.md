@@ -3,7 +3,15 @@
 MSA Mind Sport Academy Match Poker: rating only, no money bets or prizes. The
 bot uses aiogram 3; the Telegram Mini App offers RU/HY/EN navigation and ten
 Armenian lessons. This is an initial scaffold: tournament management and
-player standings are not implemented. The rating screen shows the points table.
+player standings are not implemented. The tournament and player rating shown are
+demo data; the rating screen also shows the points table.
+
+## GitHub Pages preview
+
+In the repository's Settings → Pages, choose "Deploy from a branch", then the
+default branch and `/ (root)`. The root `index.html` opens the Mini App, which
+runs in preview mode with demo data and needs no server or database. Preview
+mode also applies when opening `index.html` from disk (lesson titles only).
 
 ## Requirements
 
@@ -37,8 +45,8 @@ python -m bot
 
 Open the bot in Telegram and send `/start`; `/start ru` and `/start hy` select
 the bot language explicitly. Buttons open the corresponding Mini App screens.
-The Mini App requires Telegram signed launch data, so opening the URL directly
-in a browser does not authenticate. Without `WEBAPP_URL`, the bot starts but
+The API requires Telegram signed launch data, so opening the URL directly
+in a browser does not authenticate and shows the demo preview. Without `WEBAPP_URL`, the bot starts but
 does not offer Mini App buttons.
 
 ## Server deployment
