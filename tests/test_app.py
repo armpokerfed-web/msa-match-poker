@@ -1,8 +1,10 @@
 import hashlib
 import hmac
 import json
+import re
 import time
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 from urllib.parse import urlencode
 
@@ -12,6 +14,7 @@ from bot.__main__ import screen_url
 from webapp.server import create_app, verify_init_data
 
 TOKEN = "test-token"
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def signed_data(user_id=1, age=0):
@@ -33,6 +36,25 @@ class AuthenticationTests(unittest.TestCase):
     def test_screen_url_preserves_query(self):
         self.assertEqual(screen_url("https://example.com/?x=1&screen=home", "rating"),
                          "https://example.com/?x=1&screen=rating")
+
+
+class StaticSiteTests(unittest.TestCase):
+    def test_root_page_opens_mini_app(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('"webapp/index.html" + location.search + location.hash', html)
+
+    def test_mini_app_assets_are_relative_and_exist(self):
+        html = (ROOT / "webapp" / "index.html").read_text(encoding="utf-8")
+        for path in re.findall(r'(?:href|src)="(?!https:)([^"]+)"', html):
+            self.assertFalse(path.startswith("/"), path)
+            self.assertTrue((ROOT / "webapp" / path).is_file(), path)
+
+    def test_preview_lesson_titles_match_content(self):
+        script = (ROOT / "webapp" / "static" / "app.js").read_text(encoding="utf-8")
+        block = re.search(r"const lessonTitles = \[(.*?),\n\];", script, re.S).group(1)
+        lessons = sorted((ROOT / "content" / "msa").glob("*.json"))
+        self.assertEqual(json.loads(f"[{block}]"),
+                         [json.loads(path.read_text(encoding="utf-8"))["title"] for path in lessons])
 
 
 class ApiTests(unittest.IsolatedAsyncioTestCase):
